@@ -1,0 +1,455 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Parking Warden Alert Challenge Checker. Understand your options after receiving a parking ticket.">
+  <title>Challenge Checker | Parking Warden Alert</title>
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .checker-container {
+      max-width: 850px;
+      margin: 40px auto;
+      padding: 25px;
+    }
+
+    .checker-panel {
+      background: #fff;
+      color: #222;
+      padding: 30px;
+      border-radius: 12px;
+      margin-top: 25px;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.12);
+    }
+
+    .checker-panel h2 {
+      color: #111;
+      margin-top: 0;
+    }
+
+    .checker-option {
+      display: block;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 12px 0;
+      cursor: pointer;
+    }
+
+    .checker-option:hover {
+      border-color: #e0b500;
+      background: #fffbea;
+    }
+
+    .checker-option input {
+      margin-right: 10px;
+    }
+
+    .checker-progress {
+      background: #ddd;
+      height: 9px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+
+    .checker-progress-bar {
+      height: 100%;
+      width: 0;
+      background: #e0b500;
+      transition: width 0.2s;
+    }
+
+    .checker-buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 25px;
+    }
+
+    .checker-button {
+      border: 0;
+      border-radius: 6px;
+      padding: 13px 22px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      background: #e0b500;
+      color: #111;
+    }
+
+    .checker-button.secondary {
+      background: #333;
+      color: white;
+    }
+
+    .checker-button:hover {
+      opacity: 0.85;
+    }
+
+    .checker-note {
+      font-size: 0.95rem;
+      color: #555;
+      line-height: 1.6;
+    }
+
+    .checker-result {
+      border-left: 6px solid #e0b500;
+      padding: 15px 20px;
+      background: #fffbea;
+      margin: 20px 0;
+      line-height: 1.7;
+    }
+
+    .checker-result h3 {
+      margin-top: 0;
+      color: #222;
+    }
+
+    .checker-result ul {
+      padding-left: 22px;
+    }
+
+    .checker-warning {
+      border-left-color: #c62828;
+      background: #fff0f0;
+    }
+
+    .checker-hidden {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .checker-container {
+        padding: 15px;
+      }
+
+      .checker-panel {
+        padding: 20px;
+      }
+
+      .checker-button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="container">
+    <h1>Parking Warden Alert</h1>
+    <p>Motorist Help Centre</p>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="index.html#help-centre">Help Centre</a>
+    </nav>
+  </div>
+</header>
+
+<main class="checker-container">
+
+  <h1>Parking Ticket Challenge Checker</h1>
+
+  <p>
+    Received a parking ticket or parking charge?
+    Answer three simple questions and we'll help you
+    understand your options and what to do next.
+  </p>
+
+  <p class="checker-note">
+    This checker provides general information, not legal advice.
+    Every parking case is different and no particular outcome
+    can be guaranteed.
+  </p>
+
+  <div class="checker-progress">
+    <div id="progressBar" class="checker-progress-bar"></div>
+  </div>
+
+  <p id="stepNumber">Question 1 of 3</p>
+
+  <section class="checker-panel" id="questionPanel">
+
+    <div id="questionContent"></div>
+
+    <p id="errorMessage" class="checker-note" role="alert"></p>
+
+    <div class="checker-buttons">
+      <button id="backButton" class="checker-button secondary"
+        type="button" onclick="goBack()" disabled>
+        Back
+      </button>
+
+      <button id="nextButton" class="checker-button"
+        type="button" onclick="goNext()">
+        Next
+      </button>
+    </div>
+
+  </section>
+
+  <section class="checker-panel checker-hidden" id="resultPanel">
+    <h2>Your guidance</h2>
+    <div id="resultContent"></div>
+
+    <div class="checker-buttons">
+      <button class="checker-button" type="button" onclick="restartChecker()">
+        Start again
+      </button>
+      <a class="checker-button secondary" href="index.html">
+        Return home
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <p>Parking Warden Alert – Motorist Help Centre</p>
+    <p>Know the rules. Know your rights. Stay alert.</p>
+  </div>
+</footer>
+
+<script>
+  const questions = [
+    {
+      title: "Question 1: Who issued your ticket?",
+      introduction: "Choose the option that best describes your paperwork.",
+      name: "issuer",
+      options: [
+        ["council", "A council or local authority"],
+        ["private", "A private parking company"],
+        ["police", "The police or another authority"],
+        ["unsure", "I'm not sure"]
+      ]
+    },
+    {
+      title: "Question 2: How did you receive it?",
+      introduction: "Choose the option that best describes how it arrived.",
+      name: "delivery",
+      options: [
+        ["windscreen", "Attached to my vehicle's windscreen"],
+        ["post", "Arrived in the post"],
+        ["handed", "Handed directly to me"],
+        ["other", "Another way / I'm not sure"]
+      ]
+    },
+    {
+      title: "Question 3: What stage has your case reached?",
+      introduction: "Choose the description that best matches your situation.",
+      name: "stage",
+      options: [
+        ["new", "I've just received the ticket or letter"],
+        ["appealed", "I've already submitted an appeal"],
+        ["rejected", "My appeal has been rejected"],
+        ["debt", "I've received a debt collection letter"],
+        ["court", "I've received court papers"]
+      ]
+    }
+  ];
+
+  let currentQuestion = 0;
+  const answers = {};
+
+  function showQuestion() {
+    const question = questions[currentQuestion];
+
+    document.getElementById("questionContent").innerHTML =
+      "<h2>" + question.title + "</h2>" +
+      "<p>" + question.introduction + "</p>" +
+      question.options.map(option => `
+        <label class="checker-option">
+          <input type="radio" name="${question.name}"
+            value="${option[0]}"
+            ${answers[question.name] === option[0] ? "checked" : ""}>
+          ${option[1]}
+        </label>
+      `).join("");
+
+    document.getElementById("stepNumber").textContent =
+      "Question " + (currentQuestion + 1) + " of 3";
+
+    document.getElementById("progressBar").style.width =
+      ((currentQuestion + 1) / 3 * 100) + "%";
+
+    document.getElementById("backButton").disabled =
+      currentQuestion === 0;
+
+    document.getElementById("nextButton").textContent =
+      currentQuestion === 2 ? "Show my guidance" : "Next";
+
+    document.getElementById("errorMessage").textContent = "";
+  }
+
+  function goNext() {
+    const question = questions[currentQuestion];
+    const selected = document.querySelector(
+      'input[name="' + question.name + '"]:checked'
+    );
+
+    if (!selected) {
+      document.getElementById("errorMessage").textContent =
+        "Please select an answer before continuing.";
+      return;
+    }
+
+    answers[question.name] = selected.value;
+
+    if (currentQuestion < questions.length - 1) {
+      currentQuestion++;
+      showQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function goBack() {
+    if (currentQuestion > 0) {
+      currentQuestion--;
+      showQuestion();
+    }
+  }
+
+  function showResult() {
+    document.getElementById("questionPanel").classList.add("checker-hidden");
+    document.getElementById("stepNumber").classList.add("checker-hidden");
+    document.getElementById("resultPanel").classList.remove("checker-hidden");
+
+    const issuer = answers.issuer;
+    const stage = answers.stage;
+
+    let heading = "";
+    let advice = "";
+    let warning = false;
+
+    if (stage === "court") {
+      heading = "Court papers need urgent attention";
+      advice = `
+        <p>Do not ignore court papers, even if you believe the parking charge is wrong.</p>
+        <ul>
+          <li>Check the date on the paperwork and any response deadline.</li>
+          <li>Read the claim carefully and keep every document.</li>
+          <li>Follow the official court instructions promptly.</li>
+          <li>Consider getting help from a qualified adviser or a suitable free advice service.</li>
+        </ul>
+        <p>Missing a court deadline can have serious consequences.</p>
+      `;
+      warning = true;
+    } else if (issuer === "council") {
+      heading = "This appears to be a council parking ticket";
+      advice = `
+        <p>Council parking tickets are generally called Penalty Charge Notices (PCNs).
+        They follow a statutory process, which is different from private parking charges.</p>
+        <ul>
+          <li>Read the notice carefully and identify the date it was served.</li>
+          <li>Check the reason given and the parking restriction involved.</li>
+          <li>Keep photographs, payment records and any other evidence.</li>
+          <li>Check the notice for the correct challenge method and deadline.</li>
+        </ul>
+        <p>If your formal representations are rejected, the notice should explain
+        how to appeal to the independent Traffic Penalty Tribunal in Wales.</p>
+      `;
+    } else if (issuer === "private") {
+      heading = "This appears to be a private parking charge";
+      advice = `
+        <p>A private parking charge is not the same as a council Penalty Charge Notice.
+        It is usually issued by a company managing private land.</p>
+        <ul>
+          <li>Identify the parking company and the landowner or site involved.</li>
+          <li>Check the signs and the terms displayed at the car park.</li>
+          <li>Keep the notice, photographs, receipts and correspondence.</li>
+          <li>Check the notice for the appeal deadline and appeal procedure.</li>
+        </ul>
+        <p>Do not assume that a private charge can simply be ignored.
+        If an appeal is rejected, check the available independent appeal route
+        and any further deadlines.</p>
+      `;
+    } else {
+      heading = "We need to identify the issuing authority";
+      advice = `
+        <p>Before deciding how to challenge the ticket, establish who issued it.</p>
+        <ul>
+          <li>Look for the organisation's name and contact details.</li>
+          <li>Check whether the paperwork calls itself a Penalty Charge Notice,
+          Parking Charge Notice or another type of notice.</li>
+          <li>Keep the envelope and all pages if it arrived by post.</li>
+        </ul>
+        <p>The correct appeal process depends on who issued the notice.
+        Police and other authority notices may follow different procedures.</p>
+      `;
+    }
+
+    if (stage === "debt") {
+      heading = "A debt collection letter has arrived";
+      advice += `
+        <div class="checker-result checker-warning">
+          <h3>Important</h3>
+          <p>A debt collection letter is not the same as a court judgment.
+          However, do not ignore it. Check the original notice, the history
+          of any appeal and whether court proceedings have actually started.</p>
+          <p>If you receive formal court papers, act within the stated deadline.</p>
+        </div>
+      `;
+    } else if (stage === "rejected") {
+      advice += `
+        <p><strong>Next step:</strong> Read the rejection carefully.
+        Check whether it explains any further appeal rights, the relevant
+        deadline and whether a discount or payment period applies.</p>
+      `;
+    } else if (stage === "appealed") {
+      advice += `
+        <p><strong>Next step:</strong> Keep a copy of your appeal and proof
+        of submission. Check for an acknowledgement or decision and note
+        any deadline stated in the correspondence.</p>
+      `;
+    }
+
+    advice += `
+      <div class="checker-result">
+        <h3>Before you do anything else</h3>
+        <ul>
+          <li>Keep all letters and notices.</li>
+          <li>Photograph signs, road markings and the location if possible.</li>
+          <li>Keep receipts and proof of payment.</li>
+          <li>Never miss a deadline while waiting for general advice.</li>
+        </ul>
+      </div>
+    `;
+
+    document.getElementById("resultContent").innerHTML = `
+      <div class="checker-result ${warning ? "checker-warning" : ""}">
+        <h3>${heading}</h3>
+        ${advice}
+      </div>
+      <p class="checker-note">
+        This is general guidance based on your answers, not a decision
+        about whether your ticket is valid or whether an appeal will succeed.
+        Always check the instructions and deadlines on your own paperwork.
+      </p>
+    `;
+  }
+
+  function restartChecker() {
+    currentQuestion = 0;
+
+    for (const key in answers) {
+      delete answers[key];
+    }
+
+    document.getElementById("questionPanel").classList.remove("checker-hidden");
+    document.getElementById("stepNumber").classList.remove("checker-hidden");
+    document.getElementById("resultPanel").classList.add("checker-hidden");
+
+    showQuestion();
+  }
+
+  showQuestion();
+</script>
+
+</body>
+</html>
