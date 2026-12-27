@@ -74,15 +74,12 @@ body {
 }
 
 .brand-icon {
-  background: var(--yellow);
-  color: var(--black);
   width: 49px;
   height: 49px;
+  display: block;
+  object-fit: contain;
   border-radius: 8px;
-  display: grid;
-  place-items: center;
-  font-weight: 900;
-  font-size: 25px;
+  flex-shrink: 0;
 }
 
 nav {
